@@ -137,6 +137,25 @@ export const MouseSettings = () => {
         <Item variant="muted">
             <ItemContent>
                 <ItemTitle>
+                    <HugeiconsIcon icon={ArrowExpand02Icon} size="1em" /> {t('autoPositionIndicator', 'Auto-position indicator')}
+                </ItemTitle>
+                <ItemDescription>
+                    {t('autoPositionIndicatorHint', 'Switch sides near screen edges and use offsets as distances.')}
+                </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+                <Switch
+                    aria-label={t('autoPositionIndicator', 'Auto-position indicator')}
+                    checked={mouse.autoPositionIndicator}
+                    onCheckedChange={(autoPositionIndicator) => setMouseStyle({ autoPositionIndicator })}
+                    disabled={!mouse.showIndicator}
+                />
+            </ItemActions>
+        </Item>
+
+        <Item variant="muted">
+            <ItemContent>
+                <ItemTitle>
                     <HugeiconsIcon icon={CursorEdit01Icon} size="1em" /> {t('size', 'Size')}
                 </ItemTitle>
             </ItemContent>

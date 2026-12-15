@@ -71,8 +71,6 @@ export const MouseIndicator = () => {
             style={{
                 width: style.indicatorSize * 0.92,
                 height: style.indicatorSize,
-                marginTop: style.indicatorOffsetY,
-                marginLeft: style.indicatorOffsetX,
                 borderRadius: "45%",
                 padding: style.indicatorSize * 0.2,
             }}

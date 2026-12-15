@@ -68,6 +68,8 @@
   "invalidFileFormat": "Format de fichier non valide",
   "joinOurDiscordCommunity": "Rejoignez notre communauté Discord.",
   "jsonFiles": "Fichiers JSON",
+  "autoPositionIndicator": "Positionnement automatique",
+  "autoPositionIndicatorHint": "Changer de côté près des bords de l’écran en utilisant les décalages comme distances.",
   "keepIndicator": "Conserver l'indicateur",
   "keepPreviouslyPressedKeystrokesInTheView": "Conserver à l'écran les frappes précédentes",
   "keyboard": "Clavier",

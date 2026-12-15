@@ -69,6 +69,7 @@ export interface MouseSettings {
     keepHighlight: boolean;
     showIndicator: boolean;
     keepIndicator: boolean;
+    autoPositionIndicator: boolean;
     indicatorSize: number;
     indicatorOffsetX: number;
     indicatorOffsetY: number;
@@ -155,6 +156,7 @@ const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
             keepHighlight: false,
             showIndicator: true,
             keepIndicator: true,
+            autoPositionIndicator: true,
             indicatorSize: 50,
             indicatorOffsetX: 50,
             indicatorOffsetY: 50,
@@ -199,7 +201,7 @@ const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
                     text: parsedData.text,
                     border: parsedData.border,
                     background: parsedData.background,
-                    mouse: parsedData.mouse,
+                    mouse: { ...parsedData.mouse, autoPositionIndicator: parsedData.mouse.autoPositionIndicator ?? true },
                 }));
                 toast.success("Imported successfully", { description: filePath });
             } catch (err) {
@@ -238,6 +240,10 @@ const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
     (config) => persist(config, {
         name: KEY_STYLE_STORE,
         storage: createJSONStorage(() => tauriStorage),
+        merge: (persisted, current) => {
+            const saved = persisted as Partial<KeyStyleState> | undefined;
+            return { ...current, ...saved, mouse: { ...current.mouse, ...saved?.mouse } };
+        },
     }),
 );
 
