@@ -9,6 +9,8 @@
   "animateARingUponMousePress": "滑鼠點選時顯示環形動畫",
   "animation": "動畫",
   "animationSpeed": "動畫速度",
+  "excludeFromCapture": "在截圖和錄影中隱藏",
+  "excludeFromCaptureHint": "使用 OBS 顯示器擷取錄製按鍵和滑鼠提示時，請關閉此選項。",
   "appearance": "外觀",
   "background": "背景",
   "border": "邊框",

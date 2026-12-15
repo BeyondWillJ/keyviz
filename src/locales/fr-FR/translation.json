@@ -9,6 +9,8 @@
   "animateARingUponMousePress": "Animer un cercle lorsque vous appuyez sur la souris",
   "animation": "Animation",
   "animationSpeed": "Vitesse de l'animation",
+  "excludeFromCapture": "Masquer dans les captures et les enregistrements",
+  "excludeFromCaptureHint": "Désactivez cette option pour afficher les touches et la souris dans la capture d’écran OBS.",
   "appearance": "Apparence",
   "background": "Arrière-plan",
   "border": "Bordure",

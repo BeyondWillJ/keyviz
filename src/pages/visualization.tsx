@@ -5,13 +5,23 @@ import { KEY_STYLE_STORE, KeyStyleStore, useKeyStyle } from '@/stores/key_style'
 import { listenForUpdates } from '@/stores/sync';
 import { EventPayload } from "@/types/event";
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { platform } from "@tauri-apps/plugin-os";
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useState, } from "react";
 
 export function Visualization() {
   const monitor = useKeyStyle((state) => state.appearance.monitor);
+  const excludeFromCapture = useKeyStyle(state => state.appearance.excludeFromCapture ?? false);
   const onEvent = useKeyEvent((state) => state.onEvent);
   const tick = useKeyEvent((state) => state.tick);
+
+  useEffect(() => {
+    if (platform() !== "windows") return;
+    getCurrentWindow().setContentProtected(excludeFromCapture).catch(error => {
+      console.error("Failed to update overlay capture preference:", error);
+    });
+  }, [excludeFromCapture]);
 
   // listening for input events
   const [isListening, setIsListening] = useState(true);

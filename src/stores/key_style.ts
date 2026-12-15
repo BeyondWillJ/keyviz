@@ -12,6 +12,7 @@ export const KEY_STYLE_STORE = "key_style_store";
 
 export interface AppearanceSettings {
     monitor: string | null;
+    excludeFromCapture?: boolean;
     flexDirection: "row" | "column";
     alignment: Alignment;
     marginX: number;
@@ -106,6 +107,7 @@ const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
     (set, get) => ({
         appearance: {
             monitor: null,
+            excludeFromCapture: false,
             flexDirection: "column",
             alignment: "bottom-center",
             marginX: 100,
