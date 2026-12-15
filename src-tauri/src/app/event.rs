@@ -1,6 +1,10 @@
 use std::{sync::Mutex, thread};
 
-use rdev::{listen, Button, EventType};
+#[cfg(not(target_os = "windows"))]
+use rdev::listen;
+#[cfg(target_os = "windows")]
+use super::mstsc::listen;
+use rdev::{Button, EventType};
 use serde::Serialize;
 use tauri::{menu::MenuItem, AppHandle, Emitter, Manager, Wry};
 

@@ -276,7 +276,7 @@ pub use crate::linux::{simulate_char, simulate_unicode, Keyboard};
 pub use crate::keycodes::windows::key_from_scancode;
 #[cfg(target_os = "windows")]
 pub use crate::windows::{
-    display_size as _display_size, get_modifier, listen as _listen, set_modifier,
+    display_size as _display_size, get_modifier, listen as _listen, listen_with_refresh, set_modifier,
     simulate as _simulate, simulate_char, simulate_code, simulate_key_unicode, simulate_unicode,
     simulate_unistr, vk_to_scancode, Keyboard,
 };
