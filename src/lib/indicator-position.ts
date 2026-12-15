@@ -1,4 +1,9 @@
 const RETURN_MARGIN = 12;
+export const INDICATOR_WIDTH_RATIO = 0.92;
+
+export function isOnScreen(x: number, y: number, width: number, height: number) {
+    return x >= 0 && x < width && y >= 0 && y < height;
+}
 
 // Evaluate each axis independently. Negative offsets mean left or above.
 export function indicatorOffset(pointer: number, extent: number, size: number, offset: number, flipped: boolean) {

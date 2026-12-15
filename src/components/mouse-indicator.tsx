@@ -1,3 +1,4 @@
+import { INDICATOR_WIDTH_RATIO } from "@/lib/indicator-position";
 import { useKeyEvent } from "@/stores/key_event";
 import { useKeyStyle } from "@/stores/key_style";
 import { JSX } from "react";
@@ -69,7 +70,7 @@ export const MouseIndicator = () => {
         <div
             className="bg-black/50 text-white"
             style={{
-                width: style.indicatorSize * 0.92,
+                width: style.indicatorSize * INDICATOR_WIDTH_RATIO,
                 height: style.indicatorSize,
                 borderRadius: "45%",
                 padding: style.indicatorSize * 0.2,

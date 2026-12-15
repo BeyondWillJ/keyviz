@@ -1,7 +1,7 @@
 import { easeInOutExpo } from "@/lib/utils";
 import { useKeyEvent } from "@/stores/key_event";
 import { useKeyStyle } from "@/stores/key_style";
-import { indicatorOffset, visibleOffset } from "@/lib/indicator-position";
+import { INDICATOR_WIDTH_RATIO, indicatorOffset, isOnScreen, visibleOffset } from "@/lib/indicator-position";
 import { animate, motion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MouseIndicator } from "./mouse-indicator";
@@ -65,10 +65,11 @@ export const MouseOverlay = () => {
         if (!el) return;
 
         const indicator = indicatorRef.current;
-        const width = style.indicatorSize * 0.92;
+        const width = style.indicatorSize * INDICATOR_WIDTH_RATIO;
         const height = style.indicatorSize;
         const auto = style.autoPositionIndicator;
         let x = 0, y = 0;
+        let onScreen = true;
         let dx = style.indicatorOffsetX, dy = style.indicatorOffsetY;
         let targetX = dx, targetY = dy;
         let animation: { stop(): void } | undefined;
@@ -87,6 +88,18 @@ export const MouseOverlay = () => {
             y = mouse.y / dpr;
             el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
             if (!indicator) return;
+            // The overlay belongs to one monitor. Do not pin the icon to its
+            // edge while the pointer is moving on a different display.
+            const visible = !auto || isOnScreen(x, y, window.innerWidth, window.innerHeight);
+            if (initial || visible !== onScreen) {
+                indicator.hidden = !visible;
+                onScreen = visible;
+                initial = true;
+            }
+            if (!visible) {
+                animation?.stop();
+                return;
+            }
             if (auto) {
                 const nextX = indicatorOffset(x, window.innerWidth, width, style.indicatorOffsetX, !initial && targetX < 0);
                 const nextY = indicatorOffset(y, window.innerHeight, height, style.indicatorOffsetY, !initial && targetY < 0);
