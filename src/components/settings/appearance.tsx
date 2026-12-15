@@ -5,6 +5,8 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/co
 import { NumberInput } from "@/components/ui/number-input";
 import { NumberScrubber } from "@/components/ui/number-input-scrub";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { platform } from "@tauri-apps/plugin-os";
 import { Toggle } from "@/components/ui/toggle";
 import { useKeyEvent } from "@/stores/key_event";
 import { useKeyStyle } from "@/stores/key_style";
@@ -36,6 +38,27 @@ export const AppearanceSettings = () => {
 
     return <div className="flex flex-col gap-y-4 p-6">
         <h1 className="text-xl font-semibold">{t('appearance', 'Appearance')}</h1>
+
+        {platform() === "windows" && (
+            <Item variant="muted">
+                <ItemContent>
+                    <ItemTitle>
+                        <HugeiconsIcon icon={ComputerIcon} size="1em" />
+                        {t('excludeFromCapture', 'Hide from screenshots and recordings')}
+                    </ItemTitle>
+                    <ItemDescription>
+                        {t('excludeFromCaptureHint', 'Leave off to include the keyboard and mouse overlay in OBS Display Capture.')}
+                    </ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                    <Switch
+                        aria-label={t('excludeFromCapture', 'Hide from screenshots and recordings')}
+                        checked={appearance.excludeFromCapture ?? false}
+                        onCheckedChange={(excludeFromCapture) => setAppearance({ excludeFromCapture })}
+                    />
+                </ItemActions>
+            </Item>
+        )}
 
         <h2 className="text-sm text-muted-foreground font-medium">{t('position', 'Position')}</h2>
         {

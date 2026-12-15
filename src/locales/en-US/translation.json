@@ -9,6 +9,8 @@
   "animateARingUponMousePress": "Animate a ring upon mouse press",
   "animation": "Animation",
   "animationSpeed": "Animation Speed",
+  "excludeFromCapture": "Hide from screenshots and recordings",
+  "excludeFromCaptureHint": "Leave off to include the keyboard and mouse overlay in OBS Display Capture.",
   "appearance": "Appearance",
   "background": "Background",
   "border": "Border",

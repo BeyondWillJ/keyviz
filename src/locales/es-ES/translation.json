@@ -9,6 +9,8 @@
   "animateARingUponMousePress": "Animar un anillo al pulsar el ratón",
   "animation": "Animación",
   "animationSpeed": "Velocidad de animación",
+  "excludeFromCapture": "Ocultar en capturas y grabaciones",
+  "excludeFromCaptureHint": "Desactiva esta opción para mostrar las teclas y el ratón en la captura de pantalla de OBS.",
   "appearance": "Apariencia",
   "background": "Fondo",
   "border": "Borde",

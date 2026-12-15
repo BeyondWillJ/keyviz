@@ -9,6 +9,8 @@
   "animateARingUponMousePress": "鼠标按下时显示圆环动画",
   "animation": "动画",
   "animationSpeed": "动画速度",
+  "excludeFromCapture": "在截图和录屏中隐藏",
+  "excludeFromCaptureHint": "使用 OBS 显示器采集录制按键和鼠标提示时，请关闭此项。",
   "appearance": "外观",
   "background": "背景",
   "border": "边框",
