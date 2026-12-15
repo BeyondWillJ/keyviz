@@ -519,3 +519,9 @@ export const keymaps: Record<string, DisplayData> = {
         category: "modifier",
     };
 });
+
+// Function (Fn)
+keymaps['Function'] = {
+    label: "fn",
+    category: "modifier",
+};

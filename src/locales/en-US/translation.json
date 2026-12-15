@@ -106,7 +106,7 @@
   "off": "Off",
   "offset": "Offset",
   "offsetLinked": "Offset linked",
-  "onlyModifierKeysWillBeShown": "Only modifier keys will be shown.",
+  "onlyModifierKeysWillBeShown": "Shows shortcuts and action keys (Enter, Esc, arrows, F1–F12, Del, etc.), hiding normal typing.",
   "openSource": "Open Source",
   "pbt": "PBT",
   "permanentlyShowTheIconBesideTheCursor": "Permanently show the icon beside the cursor",

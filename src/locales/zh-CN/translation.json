@@ -106,7 +106,7 @@
   "off": "关闭",
   "offset": "偏移",
   "offsetLinked": "偏移联动",
-  "onlyModifierKeysWillBeShown": "仅显示修饰键。",
+  "onlyModifierKeysWillBeShown": "显示快捷键及操作键（如回车、Esc、方向键、F1–F12、Del 等），隐藏普通文本和大写/符号输入。",
   "openSource": "开源项目",
   "pbt": "PBT",
   "permanentlyShowTheIconBesideTheCursor": "始终在光标旁显示图标",

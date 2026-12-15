@@ -1,4 +1,5 @@
-import { EventPayload, KeyEvent, MappedKeys, MODIFIERS, MouseButton, MouseButtonEvent, MouseMoveEvent, MouseWheelEvent, RawKey, RawKeyEvent } from "@/types/event";
+import { applyKeyPress, applyKeyRelease, applyMouseDrag, KeyFilterMode, KeyGroup, shouldIgnoreKeyEvent } from "@/lib/key-filter";
+import { EventPayload, MappedKeys, MouseButton, MouseButtonEvent, MouseMoveEvent, MouseWheelEvent, RawKey, RawKeyEvent } from "@/types/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { tauriStorage } from "./storage";
@@ -7,12 +8,6 @@ import { createSyncedStore } from "./sync";
 
 export const KEY_EVENT_STORE = "key_event_store";
 const SCROLL_LINGER_MS = 300;
-
-interface KeyGroup {
-    keys: KeyEvent[];
-    createdAt: number;
-    archivedAt?: number;
-}
 
 export interface KeyEventState {
     // ───────────── physical state ─────────────
@@ -31,7 +26,7 @@ export interface KeyEventState {
     groups: KeyGroup[];
     // ───────────── config ─────────────
     dragThreshold: number;
-    filter: "none" | "modifiers" | "custom";
+    filter: KeyFilterMode;
     allowedKeys: string[];
     showEventHistory: boolean;
     maxHistory: number;
@@ -143,111 +138,25 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
         },
         onKeyPress(event: RawKeyEvent) {
             const state = get();
-            // 0. track physical state
-            const pressedKeys = [...state.pressedKeys];
-            pressedKeys.push(event.name);
-
-            // 1. filter event
-            if (state.filter !== "none" && state.ignoreEvent(pressedKeys)) {
-                set({ pressedKeys });
-                return;
-            }
-
-            let groups = [...state.groups];
-            const last = groups.length - 1;
-            const key = new KeyEvent(event.name);
-
-            // 2. check if pressed again
-            const existingKey = last >= 0 ? groups[last].keys.find(gKey => gKey.name === key.name) : undefined;
-            if (existingKey) {
-                // history mode, add new group
-                if (state.showEventHistory && groups[last].keys.length > 1) {
-                    groups[last] = { ...groups[last], archivedAt: Date.now() };
-                    const groupKeys: KeyEvent[] = [];
-                    groups[last].keys.forEach(gKey => {
-                        if (gKey.in(pressedKeys)) {
-                            groupKeys.push(new KeyEvent(gKey.name));
-                        }
-                    });
-                    groups.push({ keys: groupKeys, createdAt: state.showEventHistory ? Date.now() : 0 });
-                }
-                // replace mode, only currently pressed keys
-                // or
-                // history mode, last group has only this key
-                else {
-                    let groupKeys = <KeyEvent[]>[];
-                    groups[last].keys.forEach(gKey => {
-                        if (gKey.name === key.name) {
-                            // update existing key's pressed count and time
-                            existingKey.press();
-                            groupKeys.push(existingKey);
-                        } else if (gKey.in(pressedKeys)) {
-                            groupKeys.push(gKey);
-                        }
-                    });
-                    groups[last].keys = groupKeys;
-                }
-            }
-            // 3. add to group
-            else {
-                const createdAt = state.showEventHistory ? Date.now() : 0;
-                // add new group
-                if (pressedKeys.length === 1 || last < 0) {
-                    if (state.showEventHistory) {
-                        if (last >= 0) {
-                            groups[last] = { ...groups[last], archivedAt: createdAt };
-                        }
-                        groups.push({ keys: [key], createdAt });
-                    } else {
-                        groups = [{ keys: [key], createdAt }];
-                    }
-                }
-                // key combination
-                else {
-                    if (state.showEventHistory && groups[last].keys.some(gKey => !gKey.in(pressedKeys))) {
-                        // history mode, partial combination, add new group
-                        groups[last] = { ...groups[last], archivedAt: createdAt };
-                        const groupKeys = groups[last].keys.filter(gKey => gKey.in(pressedKeys));
-                        groupKeys.push(key);
-                        groups.push({ keys: groupKeys, createdAt });
-                    } else {
-                        groups[last].keys.push(key);
-                    }
-                }
-            }
-            // ensure max history
-            if (state.showEventHistory && groups.length > state.maxHistory) {
-                groups = groups.slice(groups.length - state.maxHistory);
-            }
-
-            set({ pressedKeys, groups });
+            const result = applyKeyPress({
+                groups: state.groups,
+                priorPressedKeys: state.pressedKeys,
+                eventName: event.name,
+                filter: state.filter,
+                allowedKeys: state.allowedKeys,
+                showEventHistory: state.showEventHistory,
+                maxHistory: state.maxHistory,
+            });
+            set(result);
         },
         ignoreEvent(pressedKeys) {
             const state = get();
-            if (state.filter === "modifiers") {
-                return !MODIFIERS.has(pressedKeys[0]);
-            }
-            else if (state.filter === "custom") {
-                return !state.allowedKeys.includes(pressedKeys[0]);
-            }
-            return false;
+            return shouldIgnoreKeyEvent(state.filter, state.allowedKeys, pressedKeys);
         },
         onKeyRelease(event: RawKeyEvent) {
             const state = get();
-            // track physical state
-            const pressedKeys = state.pressedKeys.filter(keyName => keyName !== event.name);
-
-            // update last pressed time
-            const groups = [...state.groups];
-            const last = groups.length - 1;
-
-            const kIndex = last >= 0 ? groups[last].keys.findIndex(key => key.name === event.name) : undefined;
-            if (kIndex !== undefined && kIndex >= 0) {
-                groups[last].keys[kIndex].lastPressedAt = Date.now();
-                set({ pressedKeys, groups });
-            } else {
-                set({ pressedKeys });
-            }
+            const result = applyKeyRelease(state.groups, state.pressedKeys, event.name);
+            set(result);
         },
         onMouseMove(event: MouseMoveEvent) {
             const state = get();
@@ -264,45 +173,17 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
                 if (dragDistance > state.dragThreshold) {
                     mouse.dragging = true;
 
-                    const buttonName = state.pressedMouseButton?.toString();
-                    const last = state.groups.length - 1;
+                    const result = applyMouseDrag({
+                        groups: state.groups,
+                        priorPressedKeys: state.pressedKeys,
+                        buttonName: state.pressedMouseButton?.toString(),
+                        filter: state.filter,
+                        allowedKeys: state.allowedKeys,
+                        showEventHistory: state.showEventHistory,
+                        maxHistory: state.maxHistory,
+                    });
 
-                    // Drag is shown if other keys are in the group (combination) or drag is allowed
-                    const hasOtherGroupKeys = last >= 0 && state.groups[last].keys.some(key => key.name !== buttonName);
-                    const dragAllowed = state.filter !== "custom" || state.allowedKeys.includes("Drag");
-
-                    if (!hasOtherGroupKeys && !dragAllowed) {
-                        // drag isn't visualized, keep the mouse button as a regular hold
-                        set({ mouse });
-                        return;
-                    }
-
-                    // replace mouse button with drag
-                    const pressedKeys = state.pressedKeys.filter(keyName => keyName !== buttonName);
-                    const groups = [...state.groups];
-
-                    const dragKeyIndex = last >= 0
-                        ? groups[last].keys.findIndex(key => key.name === buttonName)
-                        : -1;
-
-                    pressedKeys.push("Drag");
-
-                    const dragKey = new KeyEvent("Drag");
-
-                    if (last >= 0) {
-                        const updatedKeys = [...groups[last].keys];
-                        updatedKeys.splice(dragKeyIndex >= 0 ? dragKeyIndex : updatedKeys.length, 1, dragKey);
-
-                        groups[last] = {
-                            ...groups[last],
-                            keys: updatedKeys
-                        };
-                    } else {
-                        groups.push({ keys: [dragKey], createdAt: state.showEventHistory ? Date.now() : 0 });
-                    }
-
-                    set({ mouse, pressedKeys, groups, });
-
+                    set({ mouse, ...result });
                     return;
                 }
             }
@@ -408,7 +289,7 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
             // remove keys that have exceeded linger duration
             for (const group of state.groups) {
                 const updatedKeys = group.keys.filter((key) => {
-                    if (group.archivedAt === undefined && state.pressedKeys.includes(key.name)) {
+                    if (group.archivedAt === undefined && !key.released && state.pressedKeys.includes(key.name)) {
                         return true;
                     }
 

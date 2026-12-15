@@ -106,7 +106,7 @@
   "off": "Desactivado",
   "offset": "Desplazamiento",
   "offsetLinked": "Desplazamiento vinculado",
-  "onlyModifierKeysWillBeShown": "Solo se mostrarán las teclas modificadoras.",
+  "onlyModifierKeysWillBeShown": "Muestra atajos y teclas de acción (Enter, Esc, flechas, F1–F12, Supr, etc.) y oculta la escritura normal.",
   "openSource": "Código abierto",
   "pbt": "PBT",
   "permanentlyShowTheIconBesideTheCursor": "Mostrar siempre el icono junto al cursor",

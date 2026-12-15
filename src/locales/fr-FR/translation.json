@@ -106,7 +106,7 @@
   "off": "Désactivé",
   "offset": "Décalage",
   "offsetLinked": "Décalages liés",
-  "onlyModifierKeysWillBeShown": "Seuls les modificateurs seront affichés.",
+  "onlyModifierKeysWillBeShown": "Affiche les raccourcis et les touches d'action (Entrée, Échap, flèches, F1–F12, Suppr, etc.) tout en masquant la saisie normale.",
   "openSource": "Open source",
   "pbt": "PBT",
   "permanentlyShowTheIconBesideTheCursor": "Afficher en permanence l'icône à côté du curseur",
