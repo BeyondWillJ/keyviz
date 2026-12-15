@@ -68,6 +68,8 @@
   "invalidFileFormat": "檔案格式無效",
   "joinOurDiscordCommunity": "加入我們的 Discord 社區。",
   "jsonFiles": "JSON 檔案",
+  "autoPositionIndicator": "自動調整位置",
+  "autoPositionIndicatorHint": "靠近螢幕邊緣時自動換向，使用偏移量的絕對值作為間距。",
   "keepIndicator": "保持指示器",
   "keepPreviouslyPressedKeystrokesInTheView": "在介面中保留之前按下的按鍵",
   "keyboard": "鍵盤",

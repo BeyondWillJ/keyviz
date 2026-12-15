@@ -1,8 +1,9 @@
 import { easeInOutExpo } from "@/lib/utils";
 import { useKeyEvent } from "@/stores/key_event";
 import { useKeyStyle } from "@/stores/key_style";
-import { motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { INDICATOR_WIDTH_RATIO, indicatorOffset, isOnScreen, visibleOffset } from "@/lib/indicator-position";
+import { animate, motion } from "motion/react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MouseIndicator } from "./mouse-indicator";
 import { platform } from "@tauri-apps/plugin-os";
 
@@ -17,6 +18,7 @@ export const MouseOverlay = () => {
 
     const [show, setShow] = useState(false);
 
+    const indicatorRef = useRef<HTMLDivElement>(null);
     const positionRef = useRef<HTMLDivElement>(null);
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const pressTimestampRef = useRef<number | null>(null);
@@ -57,30 +59,86 @@ export const MouseOverlay = () => {
         };
     }, [pressedMouseButton, show]);
 
-    // Subscribe to mouse movement without re-rendering React
-    useEffect(() => {
-        if (!positionRef.current) return;
+    // Only animate the indicator offset. The pointer and click ring stay live.
+    useLayoutEffect(() => {
+        const el = positionRef.current;
+        if (!el) return;
 
-        // Zustand subscribe allows us to listen to changes without triggering a component re-render
-        const unsubscribe = useKeyEvent.subscribe((state) => {
-            const el = positionRef.current;
-            if (!el) return;
+        const indicator = indicatorRef.current;
+        const width = style.indicatorSize * INDICATOR_WIDTH_RATIO;
+        const height = style.indicatorSize;
+        const auto = style.autoPositionIndicator;
+        let x = 0, y = 0;
+        let onScreen = true;
+        let dx = style.indicatorOffsetX, dy = style.indicatorOffsetY;
+        let targetX = dx, targetY = dy;
+        let animation: { stop(): void } | undefined;
 
-            const shouldUpdatePosition =
-                style.keepHighlight ||
-                state.pressedMouseButton ||
-                style.showIndicator ||
-                style.keepIndicator;
+        const draw = () => {
+            if (!indicator) return;
+            const left = auto ? visibleOffset(x, window.innerWidth, width, dx) : dx;
+            const top = auto ? visibleOffset(y, window.innerHeight, height, dy) : dy;
+            indicator.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+        };
 
-            if (!shouldUpdatePosition) return;
-
+        const update = (initial = false) => {
+            const { mouse } = useKeyEvent.getState();
             const dpr = isMacos ? 1 : window.devicePixelRatio || 1;
-            el.style.transform =
-                `translate3d(${state.mouse.x / dpr}px, ${state.mouse.y / dpr}px, 0) translate(-50%, -50%)`;
-        });
+            x = mouse.x / dpr;
+            y = mouse.y / dpr;
+            el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+            if (!indicator) return;
+            // The overlay belongs to one monitor. Do not pin the icon to its
+            // edge while the pointer is moving on a different display.
+            const visible = !auto || isOnScreen(x, y, window.innerWidth, window.innerHeight);
+            if (initial || visible !== onScreen) {
+                indicator.hidden = !visible;
+                onScreen = visible;
+                initial = true;
+            }
+            if (!visible) {
+                animation?.stop();
+                return;
+            }
+            if (auto) {
+                const nextX = indicatorOffset(x, window.innerWidth, width, style.indicatorOffsetX, !initial && targetX < 0);
+                const nextY = indicatorOffset(y, window.innerHeight, height, style.indicatorOffsetY, !initial && targetY < 0);
+                if (initial || nextX !== targetX || nextY !== targetY) {
+                    animation?.stop();
+                    targetX = nextX;
+                    targetY = nextY;
+                    const fromX = dx, fromY = dy;
+                    if (initial || !animationDuration) {
+                        dx = nextX;
+                        dy = nextY;
+                    } else {
+                        animation = animate(0, 1, {
+                            duration: Math.min(animationDuration, 0.18),
+                            ease: easeInOutExpo,
+                            onUpdate: progress => {
+                                dx = fromX + (nextX - fromX) * progress;
+                                dy = fromY + (nextY - fromY) * progress;
+                                draw();
+                            },
+                        });
+                    }
+                }
+            }
+            draw();
+        };
 
-        return () => unsubscribe();
-    }, [style.showClicks, style.keepHighlight, style.showIndicator, style.keepIndicator]);
+        update(true);
+        const resize = () => update();
+        window.addEventListener("resize", resize);
+        const unsubscribe = useKeyEvent.subscribe((state, previous) => {
+            if (state.mouse.x !== previous.mouse.x || state.mouse.y !== previous.mouse.y) update();
+        });
+        return () => {
+            animation?.stop();
+            window.removeEventListener("resize", resize);
+            unsubscribe();
+        };
+    }, [style, animationDuration]);
 
     // Logic to determine if we should render anything at all to keep DOM light
     const shouldRender = style.showClicks || style.keepHighlight || style.showIndicator || style.keepIndicator;
@@ -124,7 +182,9 @@ export const MouseOverlay = () => {
                         animate={{ opacity: show || style.keepIndicator || wheel !== 0 ? 1 : 0 }}
                         transition={{ duration: 0.2 }}
                     >
-                        <MouseIndicator />
+                        <div ref={indicatorRef}>
+                            <MouseIndicator />
+                        </div>
                     </motion.div>
                 }
             </div>
