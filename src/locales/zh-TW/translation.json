@@ -110,7 +110,7 @@
   "off": "關閉",
   "offset": "偏移",
   "offsetLinked": "偏移聯動",
-  "onlyModifierKeysWillBeShown": "只顯示輔助鍵。",
+  "onlyModifierKeysWillBeShown": "顯示快捷鍵及操作鍵（如 Enter、Esc、方向鍵、F1–F12、Del 等），隱藏一般文字與大寫/符號輸入。",
   "openSource": "開源項目",
   "pbt": "PBT",
   "permanentlyShowTheIconBesideTheCursor": "總是在游標旁邊顯示圖示",

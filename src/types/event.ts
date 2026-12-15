@@ -204,16 +204,24 @@ export class KeyEvent {
   name: string;
   pressedCount: number;
   lastPressedAt: number;
+  released: boolean;
 
   constructor(name: string) {
     this.name = name;
     this.pressedCount = 1;
     this.lastPressedAt = Date.now();
+    this.released = false;
   }
 
-  press() {
+  press(now: number = Date.now()) {
     this.pressedCount += 1;
-    this.lastPressedAt = Date.now();
+    this.lastPressedAt = now;
+    this.released = false;
+  }
+
+  release(now: number = Date.now()) {
+    this.released = true;
+    this.lastPressedAt = now;
   }
 
   isModifier(): boolean {

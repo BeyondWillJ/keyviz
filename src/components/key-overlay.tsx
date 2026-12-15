@@ -87,7 +87,7 @@ export const KeyOverlay = () => {
                                 key={event.name}
                                 event={event}
                                 lastest={group.keys.length - 1 === keyIndex}
-                                isPressed={groups.length - 1 === groupIndex && event.in(pressedKeys)}
+                                isPressed={groups.length - 1 === groupIndex && !event.released && event.in(pressedKeys)}
                             />
                         ))}
                     </div>
@@ -132,7 +132,7 @@ export const KeyOverlay = () => {
                                     <Keycap
                                         event={event}
                                         lastest={group.keys.length - 1 === keyIndex}
-                                        isPressed={groups.length - 1 === groupIndex && event.in(pressedKeys)}
+                                        isPressed={groups.length - 1 === groupIndex && !event.released && event.in(pressedKeys)}
                                     />
                                 </motion.div>
                             ))}

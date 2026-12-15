@@ -79,7 +79,7 @@ export const GeneralSettings = () => {
                 </ItemTitle>
                 <ItemDescription>
                     {filter === 'none' && t('noFilterAppliedAllKeysWillBeShown', 'No filter applied, all keys will be shown.')}
-                    {filter === 'modifiers' && t('onlyModifierKeysWillBeShown', 'Only modifier keys will be shown.')}
+                    {filter === 'modifiers' && t('onlyModifierKeysWillBeShown', 'Shows shortcuts and action keys (Enter, Esc, arrows, F1–F12, Del, etc.), hiding normal typing.')}
                     {filter === 'custom' && t('customFilterAppliedLengthKeysAllowed', 'Custom filter applied, {{length}} keys allowed.', { length: allowedKeys.length })}
                 </ItemDescription>
             </ItemContent>
@@ -111,7 +111,7 @@ export const GeneralSettings = () => {
                     onValueChange={(value) => setFilter(value as KeyEventState["filter"])}
                 >
                     <ToggleGroupItem value="none" aria-label={t('noFilter', 'No Filter')}>{t('off', 'Off')}</ToggleGroupItem>
-                    <ToggleGroupItem value="modifiers" aria-label={t('modifiersOnly', 'Modifiers Only')}>{t('hotkeys', 'Hotkeys')}</ToggleGroupItem>
+                    <ToggleGroupItem value="modifiers" aria-label={t('hotkeys', 'Hotkeys')}>{t('hotkeys', 'Hotkeys')}</ToggleGroupItem>
                     <ToggleGroupItem value="custom" aria-label={t('customFilter', 'Custom Filter')}>{t('custom', 'Custom')}</ToggleGroupItem>
                 </ToggleGroup>
             </ItemActions>
